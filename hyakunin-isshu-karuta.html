@@ -1569,7 +1569,13 @@ function sheetPoem(p){
 function settingsForm(prefix,opts){
   const s=S();
   return `
-  <h3>🎴 ならべる札の数</h3>
+  <h3>📜 出題する句</h3>
+  <div class="row">
+    <div class="seg" id="${prefix}Pool"><button data-v="all" class="${s.poolMode!=='custom'?'on':''}">100首すべてから</button><button data-v="custom" class="${s.poolMode==='custom'?'on':''}">えらんだ句から</button></div>
+    <button class="btn ghost small" id="${prefix}Pick">句をえらぶ（<span id="${prefix}PoolN">${s.custom.length}</span>首）</button>
+  </div>
+  <p class="note" id="${prefix}PoolNote"></p>
+  <h3 style="margin-top:14px">🎴 ならべる札の数</h3>
   <div class="seg" id="${prefix}Cards">${[3,5,10].map(v=>`<button data-v="${v}" class="${s.cards===v?'on':''}">${v}枚</button>`).join('')}</div>
   <h3 style="margin-top:14px">🔢 読む句の数</h3>
   <div class="seg" id="${prefix}Q">${[5,10,20,50].map(v=>`<button data-v="${v}" class="${(s.q===v||(v===10&&![5,10,20,50].includes(s.q)))?'on':''}">${v}首</button>`).join('')}</div>
@@ -1582,8 +1588,31 @@ function settingsForm(prefix,opts){
 function bindSeg(sel){ $(sel).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }); }
 function readSettings(prefix){
   return {cards:+($(`#${prefix}Cards .on`)||{dataset:{v:3}}).dataset.v, q:+($(`#${prefix}Q .on`)||{dataset:{v:10}}).dataset.v,
-    otetsuki:$(`#${prefix}Ote`).checked, readShimo:$(`#${prefix}Shimo`).checked, showText:$(`#${prefix}Text`).checked, hint:$(`#${prefix}Hint`).checked};
+    otetsuki:$(`#${prefix}Ote`).checked, readShimo:$(`#${prefix}Shimo`).checked, showText:$(`#${prefix}Text`).checked, hint:$(`#${prefix}Hint`).checked,
+    pool: S().poolMode==='custom' ? S().custom.slice() : null};
 }
+/* 出題する句（100首すべて／えらんだ句）の操作 */
+let POOL_PREFIX=null;
+function poolNote(prefix){
+  if(!$(`#${prefix}PoolNote`)) return;
+  const s=S(); const n=s.poolMode==='custom'?s.custom.length:100;
+  const q=+(($(`#${prefix}Q .on`)||{dataset:{v:10}}).dataset.v);
+  $(`#${prefix}PoolN`).textContent=s.custom.length;
+  $(`#${prefix}PoolNote`).textContent = (s.poolMode==='custom'&&!n) ? '⚠️ まだ句をえらんでいません。「句をえらぶ」から選んでね'
+    : `出題の範囲：${n}首 → 今回読むのは ${Math.min(q,n)}首`;
+}
+function bindPool(prefix){
+  POOL_PREFIX=prefix;
+  $(`#${prefix}Pool`).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    S().poolMode=b.dataset.v; save(); $$(`#${prefix}Pool button`).forEach(x=>x.classList.toggle('on',x===b));
+    if(b.dataset.v==='custom'&&!S().custom.length) openPicker(); poolNote(prefix); });
+  $(`#${prefix}Pick`).addEventListener('click',()=>openPicker());
+  $(`#${prefix}Q`).addEventListener('click',()=>setTimeout(()=>poolNote(prefix)));
+  poolNote(prefix);
+}
+function poolOK(st){ if(S().poolMode==='custom'&&!(st.pool&&st.pool.length)){ toast('出題する句を1首以上えらんでね'); openPicker(); return false; } return true; }
+function poolIds(st){ return (st.pool&&st.pool.length)? st.pool.slice() : POEMS.map(p=>p.id); }
+function poolLabel(st){ return (st.pool&&st.pool.length)? `えらんだ句 ${st.pool.length}首から` : '100首すべてから'; }
 function pinBig(pin){ return `<div class="pinbox">${pin.split('').map(d=>`<span>${d}</span>`).join('')}</div>`; }
 
 /* =========================================================
@@ -1595,9 +1624,9 @@ function duelCreateView(){
   $('#nlBody').innerHTML=`<div class="panel">${settingsForm('dc',{})}
     <label class="switch">この端末で読み上げる<small>となりどうしで遊ぶときは、どちらか1台だけオンにすると聞きやすいよ</small><input type="checkbox" id="dcSpeak" checked></label></div>
     <div style="text-align:center"><button class="btn shu big" id="dcGo">部屋をつくる</button></div>`;
-  bindSeg('#dcCards'); bindSeg('#dcQ');
+  bindSeg('#dcCards'); bindSeg('#dcQ'); bindPool('dc');
   $('#dcGo').onclick=async()=>{
-    unlockSpeech(); const st=readSettings('dc'); N.speak=$('#dcSpeak').checked;
+    unlockSpeech(); const st=readSettings('dc'); if(!poolOK(st)) return; N.speak=$('#dcSpeak').checked;
     $('#dcGo').disabled=true;
     try{
       const pin=await createRoom('duel',st);
@@ -1639,6 +1668,7 @@ function duelLobbyView(){
   $('#nlBody').innerHTML=`<div class="panel" style="text-align:center">
     <p style="font-weight:900;margin:0">部屋の番号（PIN）</p>${pinBig(N.pin)}
     <p class="note">${host?'この番号を相手に教えてね。相手が入ったら「対戦スタート」！':'部屋をつくった人がスタートするのを待っています…'}</p>
+    ${N.meta&&N.meta.settings?`<p class="note">📜 ${poolLabel(N.meta.settings)} ${Math.min(N.meta.settings.q,poolIds(N.meta.settings).length)}首／札 ${N.meta.settings.cards}枚</p>`:''}
     <div class="profiles" style="margin:12px 0">${ids.map(u=>`<span class="pf ${ps[u].on?'last':''}"><button>${u===FB.uid?'🧒 ':''}${esc(ps[u].l)}${ps[u].on?'':'（はなれています）'}</button></span>`).join('')||'<span class="note">だれもいません</span>'}</div>
     ${host?`<button class="btn shu big" id="duelStart" ${ids.filter(u=>ps[u].on).length===2?'':'disabled'}>対戦スタート！</button>`:''}
   </div>`;
@@ -1742,8 +1772,8 @@ function duelFinal(fin){
 
 /* ---------- 1対1：審判（部屋をつくった人の端末） ---------- */
 function hostDuelStart(){
-  const st=N.meta.settings; const Q=Math.min(st.q,100);
-  H={type:'duel',timers:[],Q,queue:shuffle(POEMS.map(p=>p.id)).slice(0,Q),field:[],read:{},n:0,readCount:0,takenIdx:null,scores:{},resolved:{},oteDone:{},pending:null,advanced:{}};
+  const st=N.meta.settings; const ids=poolIds(st); const Q=Math.min(st.q,ids.length);
+  H={type:'duel',timers:[],Q,queue:shuffle(ids).slice(0,Q),field:[],read:{},n:0,readCount:0,takenIdx:null,scores:{},resolved:{},oteDone:{},pending:null,advanced:{}};
   Object.keys(N.players).forEach(u=>H.scores[u]=0);
   hostFillField(st.cards);
   N.ref.child('meta/state').set('playing');
@@ -1885,11 +1915,11 @@ function teacherSetupView(){
     <p class="note">児童一人ひとりが、このCPUより速く取れたら「勝ち」。半分より多くの児童が勝った回は「クラスの勝ち」です。</p></div>
    <div class="panel">${settingsForm('tc',{class:true})}</div>
    <div style="text-align:center"><button class="btn shu big" id="tcGo">部屋をひらく（PINを出す）</button></div>`;
-  bindSeg('#tcCards'); bindSeg('#tcQ');
+  bindSeg('#tcCards'); bindSeg('#tcQ'); bindPool('tc');
   $('#tCpuList').addEventListener('click',e=>{ if(e.target.matches('input')) return; const c=e.target.closest('[data-tcpu]'); if(!c) return; S().cpu=+c.dataset.tcpu; $$('#tCpuList .cpu-card').forEach(x=>x.classList.toggle('on',x===c)); });
   $('#tCpuList').addEventListener('input',e=>{ const id=e.target.dataset.tcputime; if(!id) return; S().cpuTimes[id]=+e.target.value; e.target.parentElement.querySelector('.tm span').textContent=(+e.target.value).toFixed(1)+'秒'; });
   $('#tcGo').onclick=async()=>{
-    unlockSpeech(); const st=readSettings('tc'); st.cpu=S().cpu; st.cpuTime=S().cpuTimes[S().cpu];
+    unlockSpeech(); const st=readSettings('tc'); if(!poolOK(st)) return; st.cpu=S().cpu; st.cpuTime=S().cpuTimes[S().cpu];
     $('#tcGo').disabled=true;
     try{ const pin=await createRoom('class',st); N.pin=pin; N.ref=FB.db.ref('rooms/'+pin); N.meta={type:'class',state:'lobby',settings:st}; teacherAttach(); teacherLobbyView(); }
     catch(e){ netErr(e); $('#tcGo').disabled=false; }
@@ -1909,14 +1939,14 @@ function teacherLobbyView(){
      ${pinBig(N.pin)}
      <p style="font-weight:900;font-size:1.3rem;margin:6px 0">参加している人：<b style="color:var(--matcha);font-size:2rem">${on.length}</b> 人</p>
      <div class="tgrid">${ps.map(([u,v])=>`<span class="${v.on?'':'off'}">${esc(v.l)}</span>`).join('')}</div>
-     <p class="note">対戦あいて：${cpu.emoji} ${cpu.name}（${(+N.meta.settings.cpuTime).toFixed(1)}秒）／札 ${N.meta.settings.cards}枚／${N.meta.settings.q}首</p>
+     <p class="note">対戦あいて：${cpu.emoji} ${cpu.name}（${(+N.meta.settings.cpuTime).toFixed(1)}秒）／札 ${N.meta.settings.cards}枚／${poolLabel(N.meta.settings)} ${Math.min(N.meta.settings.q,poolIds(N.meta.settings).length)}首</p>
      <button class="btn shu big" id="tStart" ${on.length?'':'disabled'}>スタート！</button>
      <p class="note">読み上げは この端末から流れます。スピーカーやプロジェクターにつないでおくと聞きやすいです。</p></div>`;
   $('#tStart').onclick=()=>{ unlockSpeech(); teacherStart(); };
 }
 function teacherStart(){
-  const st=N.meta.settings; const Q=Math.min(st.q,100);
-  H={type:'class',timers:[],Q,queue:shuffle(POEMS.map(p=>p.id)).slice(0,Q),field:[],read:{},n:0,readCount:0,takenIdx:null,resolved:{},cls:0,cpuS:0,agg:{}};
+  const st=N.meta.settings; const ids=poolIds(st); const Q=Math.min(st.q,ids.length);
+  H={type:'class',timers:[],Q,queue:shuffle(ids).slice(0,Q),field:[],read:{},n:0,readCount:0,takenIdx:null,resolved:{},cls:0,cpuS:0,agg:{}};
   hostFillField(st.cards);
   N.phase='playing';
   N.ref.child('meta/state').set('playing');
@@ -2027,6 +2057,7 @@ function teacherEnd(){
   $('#nQuit').addEventListener('click',()=>{ if(confirm('対戦をやめて部屋から出ますか？')) leaveRoom(); });
   $('#tLeave').addEventListener('click',()=>{ if(!N||!N.ref||N.phase==='final'||confirm('クラス対戦をおわりにして、部屋をとじますか？')) leaveRoom(); });
   document.addEventListener('click',e=>{ const c=e.target.closest('#nField .card'); if(c) nPick(+c.dataset.ni); });
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-close="pickerModal"]') && POOL_PREFIX) poolNote(POOL_PREFIX); });
   document.addEventListener('keydown',e=>{ if(!$('#ngame').classList.contains('active')||!N) return; if(/^[0-9]$/.test(e.key)) nPick(e.key==='0'?9:(+e.key-1)); });
   window.addEventListener('resize',()=>{ if(N&&N.round){ if($('#ngame').classList.contains('active')) fitField($('#nField'),N.round.field); if($('#tField')) fitField($('#tField'),H?H.field:N.round.field,0.5); } });
 })();
