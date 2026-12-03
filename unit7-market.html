@@ -130,9 +130,10 @@ main{padding:12px;max-width:1200px;margin:0 auto}
 .tabs{display:flex;width:100%;margin-bottom:10px}
 .tabs button{flex:1;font-size:20px}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
-.hc{display:flex;align-items:center;gap:2px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;min-height:56px}
+.hgroup{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#f6f1e6}
+.hc{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;min-height:72px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:2px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 button.hc:active{transform:scale(.95)}
-.hc .emo{font-size:34px} .hc b{font-size:20px}
+.hc .emo{font-size:32px} .hc small{font-size:10px;font-weight:700;line-height:1.1;text-align:center;word-break:break-word}
 .memo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:10px}
 .mrow{display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 8px}
 .mrow.has{border-color:var(--ok);background:#f2fbf5}
@@ -594,7 +595,8 @@ function makeTrade(o){
     $("#ok").textContent = get ? "もらった！（カードがふえる）" : "あげた！（カードがへる）";
     $("#ok").disabled = !(sel && n);
     $("#tot").textContent = total(counts);
-    $("#hand").innerHTML = items.filter(w=>counts[w.id]>0).map(w=>`<button class="hc" data-id="${w.id}" title="${isP?"パフェ":"ピザ"}にのせる"><span class="emo">${w.e}</span><b>×${counts[w.id]}</b></button>`).join("") || `<span class="note">手持ちのカードがありません</span>`;
+    /* 手持ちのカードは、持っている枚数だけ1まいずつならべる */
+    $("#hand").innerHTML = items.filter(w=>counts[w.id]>0).map(w=>`<span class="hgroup">${Array.from({length:counts[w.id]},()=>`<button class="hc" data-id="${w.id}" title="${isP?"パフェ":"ピザ"}にのせる"><span class="emo">${w.e}</span><small class="en">${w.one}</small></button>`).join("")}</span>`).join("") || `<span class="note">手持ちのカードがありません</span>`;
     $("#back").disabled = !hist.length;
   }
   $("#hand").onclick = e=>{ const b = e.target.closest(".hc"); if(!b) return; const id = b.dataset.id; if(counts[id]<1) return;
