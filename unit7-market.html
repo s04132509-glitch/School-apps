@@ -130,6 +130,8 @@ main{padding:12px;max-width:1200px;margin:0 auto}
 .tabs{display:flex;width:100%;margin-bottom:10px}
 .tabs button{flex:1;font-size:20px}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.hand.given .hgroup{background:#eaf3ff}
+.hand.given .hc{border-color:#c8dcf8}
 .hgroup{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#f6f1e6}
 .hc{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;min-height:72px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:2px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 button.hc:active{transform:scale(.95)}
@@ -547,8 +549,9 @@ function makeTrade(o){
   leave();
   const isP = o.kind==="parfait", items = makeItems(o.kind);
   /* counts：手持ちのカード（友だちとこうかんできる）／placed：パフェ・ピザにのせたもの */
-  const counts = {}, placed = {}, hist = []; items.forEach(w=>{ counts[w.id] = 0; placed[w.id] = 0; });
-  function deal(){ items.forEach(w=>{ counts[w.id] = 0; placed[w.id] = 0; }); hist.length = 0; for(let i=0;i<8;i++){ const w = items[rnd(items.length)]; counts[w.id]++; } }
+  /* given：友だちにあげたカード（何をいくつあげたかを見えるようにする） */
+  const counts = {}, placed = {}, given = {}, hist = []; items.forEach(w=>{ counts[w.id] = 0; placed[w.id] = 0; given[w.id] = 0; });
+  function deal(){ items.forEach(w=>{ counts[w.id] = 0; placed[w.id] = 0; given[w.id] = 0; }); hist.length = 0; for(let i=0;i<8;i++){ const w = items[rnd(items.length)]; counts[w.id]++; } }
   deal();
   let tab = "get", sel = null, n = 0;
   app.innerHTML = `<div class="bar"><span class="msg grow">🃏 カードこうかん：友だちとカードをやりとりして、オリジナル${isP?"パフェ":"ピザ"}を作ろう</span></div>
@@ -556,7 +559,9 @@ function makeTrade(o){
         <div class="msg" style="font-size:18px">手持ちのカード（<span id="tot"></span>まい）</div>
         <p class="note" style="text-align:center;margin:0 0 6px">友だちとこうかんしよう。カードを押すと、1まいずつ${isP?"パフェ":"ピザ"}にのせられます。</p>
         <div class="hand" id="hand"></div>
-        <div class="bar" style="justify-content:center"><button class="big gray" id="back">↩ 1まい手持ちにもどす</button></div></div>
+        <div class="bar" style="justify-content:center"><button class="big gray" id="back">↩ 1まい手持ちにもどす</button></div>
+        <div class="msg" style="font-size:18px;margin-top:6px">➡ あげたカード（<span id="gtot"></span>まい）</div>
+        <div class="hand given" id="given"></div></div>
       <div>
         <div class="seg tabs" id="tabs"><button data-t="get" class="on">⬅ もらう</button><button data-t="give">あげる ➡</button></div>
         <div id="srf"></div>
@@ -597,6 +602,9 @@ function makeTrade(o){
     /* 手持ちのカードは、持っている枚数だけ1まいずつならべる */
     $("#hand").innerHTML = items.filter(w=>counts[w.id]>0).map(w=>`<span class="hgroup">${Array.from({length:counts[w.id]},()=>`<button class="hc" data-id="${w.id}" title="${isP?"パフェ":"ピザ"}にのせる"><span class="emo">${w.e}</span><small class="en">${w.one}</small></button>`).join("")}</span>`).join("") || `<span class="note">手持ちのカードがありません</span>`;
     $("#back").disabled = !hist.length;
+    /* あげたカードも、あげた枚数だけ1まいずつならべる */
+    $("#gtot").textContent = total(given);
+    $("#given").innerHTML = items.filter(w=>given[w.id]>0).map(w=>`<span class="hgroup">${Array.from({length:given[w.id]},()=>`<span class="hc"><span class="emo">${w.e}</span><small class="en">${w.one}</small></span>`).join("")}</span>`).join("") || `<span class="note">まだあげていません</span>`;
   }
   $("#hand").onclick = e=>{ const b = e.target.closest(".hc"); if(!b) return; const id = b.dataset.id; if(counts[id]<1) return;
     counts[id]--; placed[id]++; hist.push(id); st.sync(placed, true); sfx.pop(); draw(); };
@@ -607,7 +615,7 @@ function makeTrade(o){
   $("#ok").onclick = ()=>{
     if(!sel || !n) return;
     const had = counts[sel.id];
-    if(tab==="get") counts[sel.id] += n; else counts[sel.id] = Math.max(0, had-n);   // 手持ちより多くあげたときは0まいで止める
+    if(tab==="get") counts[sel.id] += n; else { counts[sel.id] = Math.max(0, had-n); given[sel.id] += n; }   // 手持ちより多くあげたときは0まいで止める
     sfx.pop(); toast(tab==="get" ? `${sel.ja}を${n}まい もらいました（手持ちのカードにふえました）` : `${sel.ja}を${n}まい あげました`);
     sel = null; n = 0; draw();
   };
