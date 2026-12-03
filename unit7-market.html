@@ -586,9 +586,9 @@ function makeTrade(o){
       { who:"あなた", me:true, en:"Here you are.", ja:"はい、どうぞ。" },
       { who:"友だち", en:"Thank you.", ja:"ありがとう。" }
     ]);
-    const list = get ? items : items.filter(w=>counts[w.id]>0);
-    $("#shelf").innerHTML = list.length ? list.map(w=>`<button data-id="${w.id}" class="${sel&&sel.id===w.id?"pick":""}">${cardHTML(w)}</button>`).join("") : `<p class="note">あげられるカードがありません</p>`;
-    const maxN = get ? 10 : (sel ? counts[sel.id] : 0);   // もらう数に上限はない（1回で10まいまで）。あげるのは手持ちの枚数まで
+    /* もらう・あげる のどちらも、すべての食べ物から選べる（枚数の制限なし） */
+    $("#shelf").innerHTML = items.map(w=>`<button data-id="${w.id}" class="${sel&&sel.id===w.id?"pick":""}">${cardHTML(w)}</button>`).join("");
+    const maxN = 10;   // もらう・あげる とも、1回で1〜10まいを選べる（何回でもできる）
     $$("#nums button").forEach(b=>{ b.disabled = !sel || +b.dataset.n > maxN; b.classList.toggle("on", +b.dataset.n===n); });
     $("#nums").style.opacity = sel ? 1 : .35;
     $("#ok").textContent = get ? "もらった！（カードがふえる）" : "あげた！（カードがへる）";
@@ -606,7 +606,8 @@ function makeTrade(o){
   $("#nums").onclick = e=>{ const b = e.target.closest("button"); if(!b || b.disabled) return; n = +b.dataset.n; sfx.flip(); draw(); };
   $("#ok").onclick = ()=>{
     if(!sel || !n) return;
-    if(tab==="get") counts[sel.id] += n; else counts[sel.id] = Math.max(0, counts[sel.id]-n);
+    const had = counts[sel.id];
+    if(tab==="get") counts[sel.id] += n; else counts[sel.id] = Math.max(0, had-n);   // 手持ちより多くあげたときは0まいで止める
     sfx.pop(); toast(tab==="get" ? `${sel.ja}を${n}まい もらいました（手持ちのカードにふえました）` : `${sel.ja}を${n}まい あげました`);
     sel = null; n = 0; draw();
   };
