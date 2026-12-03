@@ -83,7 +83,7 @@ main{padding:12px;max-width:1200px;margin:0 auto}
 .make{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media (orientation:landscape) and (min-width:800px){.make{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .stage{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;background:#fff;border-radius:20px;border:3px solid var(--line);overflow:hidden}
-.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage > svg{position:absolute;inset:0;width:100%;height:100%}
 .stage .put{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,7vw,58px);pointer-events:none;animation:drop .35s ease-out}
 .stage .put.still{animation:none}
 @keyframes drop{from{transform:translate(-50%,-140%) scale(.6);opacity:0}}
@@ -111,6 +111,33 @@ main{padding:12px;max-width:1200px;margin:0 auto}
 .tpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .tpick button{min-height:64px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .tpick button small{font-size:11px;font-weight:700}
+
+/* セリフカード */
+@media (orientation:landscape) and (min-width:800px){.make > div:first-child{position:sticky;top:76px;align-self:start}}
+.serif{text-align:left;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 10px;margin-bottom:10px}
+.serif-t{font-weight:800;color:var(--sub);font-size:15px;margin:2px 4px 6px}
+.serif-l{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px;padding:6px 6px;border-radius:12px}
+.serif-l+.serif-l{border-top:1px dashed var(--line)}
+.serif-l.me{background:#fff4ec}
+.serif-l.dim .sl{color:#b9b3a6}
+.serif-l .who{font-size:13px;font-weight:800;color:#fff;background:#8b8b9a;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.serif-l.me .who{background:var(--pri)}
+.serif-l .sl{font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.25}
+.serif-l .ja{grid-column:2 / 4;font-size:13px;color:var(--sub)}
+.sbtn{min-width:52px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#eef5ff;font-size:22px}
+.nums button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nums button:disabled{opacity:.35}
+.tabs{display:flex;width:100%;margin-bottom:10px}
+.tabs button{flex:1;font-size:20px}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.hc{display:flex;align-items:center;gap:2px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px}
+.hc .emo{font-size:34px} .hc b{font-size:20px}
+.memo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:10px}
+.mrow{display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 8px}
+.mrow.has{border-color:var(--ok);background:#f2fbf5}
+.mrow .emo{font-size:32px} .mname{font-weight:700;font-size:16px}
+.mrow button{min-width:48px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:800}
+.mrow b{min-width:28px;text-align:center;font-size:24px}
 .result{text-align:center;padding:20px}
 .result .stars{font-size:min(16vw,80px);color:var(--star);letter-spacing:6px}
 .fx{position:fixed;pointer-events:none;font-size:34px;color:var(--star);z-index:50;animation:fly 1s ease-out forwards}
@@ -152,7 +179,9 @@ const WORDS = [
   { id:"cherry",     cat:"fruit", e:"🍒", one:"cherry",      many:"cherries",     ja:"さくらんぼ" },
   { id:"strawberry", cat:"fruit", e:"🍓", one:"strawberry",  many:"strawberries", ja:"いちご" },
   { id:"orange",     cat:"fruit", e:"🍊", one:"orange",      many:"oranges",      ja:"オレンジ" },
-  { id:"kiwi",       cat:"fruit", e:"🥝", one:"kiwi fruit",  many:"kiwi fruits",  ja:"キウイフルーツ" }
+  { id:"kiwi",       cat:"fruit", e:"🥝", one:"kiwi fruit",  many:"kiwi fruits",  ja:"キウイフルーツ" },
+  /* ピザのトッピングだけで使う（市場の絵の語ではないので、ほかのゲームには出さない） */
+  { id:"sausage",    cat:"other", e:'<svg viewBox="0 0 64 64" width="1.3em" height="1.3em" style="vertical-align:-0.12em"><g transform="rotate(-30 32 32)"><rect x="6" y="22" width="52" height="20" rx="10" fill="#b5532f"/><rect x="12" y="25" width="38" height="5" rx="2.5" fill="#e08a62" opacity=".8"/><path d="M22 24v16M32 24v16M42 24v16" stroke="#8f3a1d" stroke-width="1.6" opacity=".45"/><circle cx="6" cy="32" r="2.6" fill="#7a3418"/><circle cx="58" cy="32" r="2.6" fill="#7a3418"/></g></svg>', one:"sausage", many:"sausages", ja:"ソーセージ" }
 ];
 const W = Object.fromEntries(WORDS.map(w=>[w.id,w]));
 const NUMS = ["one","two","three","four","five"];
@@ -160,7 +189,7 @@ const CUSTOMERS = ["🧑","👩","👨","👧","👦","👵","👴","🧒"];
 const TEAM_COLORS = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","#16a3b8","#d6336c","#5c7cfa"];
 
 /* ========== 保存（設定・得点） ========== */
-const DEF = { cat:"all", time:0, teams:0, order:"seq", rate:0.8, sub:false, spell:true };
+const DEF = { cat:"all", time:0, teams:0, order:"seq", rate:0.8, sub:false, spell:true, ja:true };
 function load(k, d){ try{ const v = localStorage.getItem(k); return v ? Object.assign({}, d, JSON.parse(v)) : Object.assign({}, d); }catch(e){ return Object.assign({}, d); } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 let S = load("u7-settings", DEF);
@@ -211,7 +240,7 @@ function starsAt(el){ const r = el.getBoundingClientRect(); const x = r.left+r.w
 function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* 先生の設定のなかま（くだもの・やさい・ぜんぶ） */
-function pool(cat){ const c = cat || S.cat; return WORDS.filter(w => c==="all" || w.cat===c); }
+function pool(cat){ const c = cat || S.cat; return WORDS.filter(w => w.cat!=="other" && (c==="all" || w.cat===c)); }
 function cardHTML(w){ return `<span class="emo">${w.e}</span>${S.spell ? `<span class="lab en">${w.many}</span>` : ""}`; }
 
 /* 得点（班・個人） */
@@ -419,60 +448,220 @@ function shop(o){
 }
 
 /* ========== ③ パフェ・ピザづくり ========== */
+/* 3つのモード
+   ・ひとりで作る（お店の人と数のやりとり）
+   ・カードこうかん（友だちとカードをやりとり：教科書 p.28 Activity①／p.29 Activity②）
+   ・友だちのしょうかいを聞く（聞き取りメモ）
+   どのモードも、音は🔊を押したときだけ出る。英語のセリフはいつも表示する。 */
 function makeMenu(){
   menuScreen("③ パフェ・ピザづくり", [
-    { key:"kind", label:"作るもの", opts:[["オリジナルパフェ 🍨","parfait"],["オリジナルピザ 🍕","pizza"]] }
-  ], o=>make(o));
+    { key:"kind", label:"作るもの", opts:[["オリジナルパフェ 🍨","parfait"],["オリジナルピザ 🍕","pizza"]] },
+    { key:"mode", label:"あそびかた", opts:[["ひとりで作る（お店とやりとり）","solo"],["カードこうかん（友だちと）","trade"],["友だちのしょうかいを聞く","listen"]] }
+  ], o=> o.mode==="trade" ? makeTrade(o) : o.mode==="listen" ? makeListen(o) : makeSolo(o));
 }
 const PARFAIT_SVG = `<svg viewBox="0 0 100 100"><path d="M20 22 H80 L68 70 H32 Z" fill="#eaf6ff" stroke="#9cc3e6" stroke-width="1.5"/><path d="M24 34 H76" stroke="#fff" stroke-width="1"/><rect x="46" y="70" width="8" height="16" fill="#cfe6f8" stroke="#9cc3e6"/><ellipse cx="50" cy="88" rx="18" ry="4" fill="#cfe6f8" stroke="#9cc3e6"/><path d="M25 56 Q50 62 75 56 L70 68 H30 Z" fill="#fff7e6"/></svg>`;
 const PIZZA_SVG = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#e9b872" stroke="#c98d3e" stroke-width="2"/><circle cx="50" cy="50" r="37" fill="#e5533d"/><circle cx="50" cy="50" r="35" fill="#ffd97a" opacity=".85"/></svg>`;
-function make(o){
-  leave();
-  const isP = o.kind==="parfait";
-  const items = isP ? WORDS.filter(w=>w.cat==="fruit") : WORDS.filter(w=>["onion","mushroom","greenpepper","tomato","corn","potato","carrot","cabbage","pineapple"].includes(w.id));
-  const MAX = 10; let put = [];   // [{w,x,y}]
-  app.innerHTML = `<div class="bar"><span class="msg grow" id="info"></span><button class="big blue" id="ask">🔊 What do you want?</button></div>
-    <div class="make">
-      <div class="stage" id="stage">${isP ? PARFAIT_SVG : PIZZA_SVG}</div>
-      <div><div class="shelf" id="shelf">${items.map(w=>`<button data-id="${w.id}">${cardHTML(w)}</button>`).join("")}</div>
-        <div class="bar" style="justify-content:center;margin-top:12px"><button class="big gray" id="undo">↩ 1つもどす</button><button class="big gray" id="clear">やりなおし</button><button class="big green" id="done">かんせい！</button></div></div>
-    </div>`;
-  const stage = $("#stage");
-  const info = ()=> $("#info").innerHTML = `${isP?"パフェ":"ピザ"}にのせたいものを選ぼう（${put.length} / ${MAX}）`;
-  function spot(){ // のせる場所（パフェはグラスの中、ピザは丸の中）
-    if(isP){ const layer = put.length; const y = 60 - Math.min(layer,9)*4.2 - Math.random()*3; return { x: 34 + Math.random()*32, y }; }
+const PIZZA_IDS = ["sausage","onion","mushroom","greenpepper","tomato","corn","potato","carrot","cabbage","pineapple"];
+const makeItems = kind => kind==="parfait" ? WORDS.filter(w=>w.cat==="fruit") : PIZZA_IDS.map(id=>W[id]);
+const NUM_WORDS = ["one","two","three","four","five","six","seven","eight","nine","ten"];
+/* 数つきの言い方：1のときは one banana、2以上は two bananas */
+const countPhrase = (w,n) => n===1 ? `one ${w.one}` : `${NUM_WORDS[n-1]||n} ${w.many}`;
+function joinAnd(list){ return list.length<=1 ? (list[0]||"") : list.slice(0,-1).join(", ") + " and " + list[list.length-1]; }
+function countSentence(counts){ const parts = Object.entries(counts).filter(([,n])=>n>0).map(([id,n])=>countPhrase(W[id],n)); return parts.length ? cap(joinAnd(parts)) + "." : ""; }
+
+/* セリフカード：いつも英語を表示。🔊を押した人だけ音が出る */
+function serifHTML(title, lines){
+  return `<div class="serif"><div class="serif-t">${title}</div>${lines.map(l=>`<div class="serif-l ${l.me?"me":""} ${l.dim?"dim":""}"><span class="who">${l.who}</span><span class="en sl">${l.en}</span>${l.en.includes("～")?"":`<button class="sbtn" data-say="${l.en.replace(/"/g,"&quot;")}" aria-label="発音を聞く">🔊</button>`}${S.ja && l.ja ? `<span class="ja">${l.ja}</span>` : ""}</div>`).join("")}</div>`;
+}
+function bindSerif(root){ root.addEventListener("click", e=>{ const b = e.target.closest(".sbtn"); if(b){ ac(); tts(b.dataset.say); } }); }
+
+/* ステージ（パフェのグラス・ピザ）に、数ぶんの絵をのせる */
+function makeStage(kind){
+  const isP = kind==="parfait", put = [];   // [{id,x,y,el}]
+  const el = document.createElement("div"); el.className = "stage"; el.innerHTML = isP ? PARFAIT_SVG : PIZZA_SVG;
+  function spot(){
+    if(isP){ const y = 60 - Math.min(put.length,12)*3.3 - Math.random()*3; return { x: 34 + Math.random()*32, y: Math.max(20,y) }; }
     const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*27; return { x: 50 + Math.cos(a)*r, y: 50 + Math.sin(a)*r };
   }
-  function addSpan(p, anim){ const s = document.createElement("span"); s.className = "put emo" + (anim ? "" : " still"); s.textContent = p.w.e; s.style.left = p.x+"%"; s.style.top = p.y+"%"; stage.appendChild(s); }
-  function draw(){ $$(".put", stage).forEach(x=>x.remove()); put.forEach(p=>addSpan(p,false)); info(); }
-  $("#ask").onclick = ()=>tts("What do you want?");
-  $("#shelf").onclick = e=>{
-    const b = e.target.closest("button"); if(!b) return;
-    if(put.length>=MAX){ toast(`${MAX}こまでです。「かんせい！」を押そう`); return; }
-    const w = W[b.dataset.id]; const p = { w, ...spot() }; put.push(p); sfx.pop(); addSpan(p,true); info();
-    tts(`I want ${w.many}.`);
+  function add(id, anim){ const p = { id, ...spot() }; const s = document.createElement("span"); s.className = "put emo" + (anim ? "" : " still"); s.innerHTML = W[id].e; s.style.left = p.x+"%"; s.style.top = p.y+"%"; el.appendChild(s); p.el = s; put.push(p); }
+  return {
+    el,
+    /* counts に合わせて、ふえた分は足し、へった分は取る */
+    sync(counts, anim){
+      for(const id of Object.keys(W)){
+        const want = counts[id]||0; let have = put.filter(p=>p.id===id).length;
+        while(have < want){ add(id, anim); have++; }
+        while(have > want){ const i = put.map(p=>p.id).lastIndexOf(id); put[i].el.remove(); put.splice(i,1); have--; }
+      }
+    },
+    still(){ put.forEach(p=>p.el.classList.add("still")); }
   };
-  $("#undo").onclick = ()=>{ put.pop(); draw(); };
-  $("#clear").onclick = ()=>{ put = []; draw(); };
-  $("#done").onclick = ()=>{ if(!put.length){ toast("1つ以上のせよう"); return; } present(); };
-  function present(){
-    const kinds = [...new Set(put.map(p=>p.w))];
-    const list = kinds.map(w=>w.many);
-    const joined = list.length===1 ? list[0] : list.slice(0,-1).join(", ") + " and " + list[list.length-1];
-    const s1 = `This is my ${isP?"parfait":"pizza"}.`, s2 = `${cap(joined)}.`;
-    $$(".put", stage).forEach(x=>x.classList.add("still"));
-    const html = stage.outerHTML.replace('id="stage"','id="stage2"');
-    leave();
-    app.innerHTML = `<div class="present"><div class="msg">⭐ かんせい！ しょうかいしよう</div>${html}
-      <div class="line en">${s1}</div><div class="line en">${s2}</div>
-      <p class="note">見本を聞いて、まねして言ってみよう。友だちに見せながら、しょうかいしよう。</p>
-      <div class="bar" style="justify-content:center"><button class="big blue" id="model">🔊 見本を聞く</button><button class="big" id="again2">もう1つ作る</button><button class="big gray" id="toHome2">ホームへ</button></div></div>`;
-    sfx.fan(); sfx.clap(); addPoint(); nextTurn();
-    $("#model").onclick = ()=>tts(`${s1} ${s2}`);
-    $("#again2").onclick = ()=>make(o); $("#toHome2").onclick = home;
-    later(()=>tts(`${s1} ${s2}`), 600);
+}
+const total = c => Object.values(c).reduce((a,b)=>a+b,0);
+
+/* ---- ひとりで作る（お店の人と数のやりとり） ---- */
+function makeSolo(o){
+  leave();
+  const isP = o.kind==="parfait", items = makeItems(o.kind), MAX = 15;
+  const counts = {}; const hist = []; let sel = null, n = 0;
+  app.innerHTML = `<div class="bar"><span class="msg grow" id="info"></span></div>
+    <div class="make"><div id="stg"></div>
+      <div><div id="srf"></div>
+        <div class="shelf" id="shelf">${items.map(w=>`<button data-id="${w.id}">${cardHTML(w)}</button>`).join("")}</div>
+        <div class="nums" id="nums" style="margin-top:10px">${[1,2,3,4,5].map(i=>`<button data-n="${i}">${i}</button>`).join("")}</div>
+        <div class="bar" style="justify-content:center;margin-top:12px"><button class="big green" id="put" disabled>のせる（Here you are.）</button></div>
+        <div class="bar" style="justify-content:center"><button class="big gray" id="undo">↩ 1つもどす</button><button class="big gray" id="clear">やりなおし</button><button class="big purple" id="done">かんせい！</button></div></div></div>`;
+  const st = makeStage(o.kind); $("#stg").appendChild(st.el);
+  bindSerif($("#srf"));
+  function draw(){
+    $("#srf").innerHTML = serifHTML("お店の人とやりとりしよう", [
+      { who:"お店", en:"What do you want?", ja:"何がほしいですか。" },
+      { who:"あなた", me:true, en: sel ? `I want ${sel.many}, please.` : "I want ～, please.", ja: sel ? `${sel.ja}がほしいです。` : "①下から、ほしいものを選ぼう", dim:!sel },
+      { who:"お店", en:"How many?", ja:"いくつですか。" },
+      { who:"あなた", me:true, en: n ? `${cap(NUM_WORDS[n-1])}, please.` : "～, please.", ja: n ? `${n}つください。` : "②数を選ぼう", dim:!n },
+      { who:"お店", en:"Here you are.", ja:"はい、どうぞ。" },
+      { who:"あなた", me:true, en:"Thank you.", ja:"ありがとう。" }
+    ]);
+    $$("#shelf button").forEach(b=>b.classList.toggle("pick", sel && b.dataset.id===sel.id));
+    $$("#nums button").forEach(b=>{ b.disabled = !sel; b.classList.toggle("on", +b.dataset.n===n); });
+    $("#nums").style.opacity = sel ? 1 : .35;
+    $("#put").disabled = !(sel && n);
+    $("#info").innerHTML = `${isP?"パフェ":"ピザ"}を作ろう（${total(counts)} / ${MAX}こ）`;
   }
-  info();
+  $("#shelf").onclick = e=>{ const b = e.target.closest("button"); if(!b) return; sel = W[b.dataset.id]; n = 0; sfx.flip(); draw(); };
+  $("#nums").onclick = e=>{ const b = e.target.closest("button"); if(!b || !sel) return; n = +b.dataset.n; sfx.flip(); draw(); };
+  $("#put").onclick = ()=>{
+    if(!sel || !n) return;
+    if(total(counts)+n > MAX){ toast(`ぜんぶで${MAX}こまでです`); return; }
+    counts[sel.id] = (counts[sel.id]||0) + n; hist.push([sel.id,n]); st.sync(counts, true); sfx.pop(); sel = null; n = 0; draw();
+  };
+  $("#undo").onclick = ()=>{ const h = hist.pop(); if(!h) return; counts[h[0]] -= h[1]; st.sync(counts,false); draw(); };
+  $("#clear").onclick = ()=>{ if(!hist.length) return; for(const k in counts) counts[k] = 0; hist.length = 0; st.sync(counts,false); draw(); };
+  $("#done").onclick = ()=>{ if(!total(counts)){ toast("1つ以上のせよう"); return; } makePresent(o, counts, st); };
+  draw();
+}
+
+/* ---- カードこうかん（友だちとカードをやりとり） ---- */
+function makeTrade(o){
+  leave();
+  const isP = o.kind==="parfait", items = makeItems(o.kind);
+  const counts = {}; items.forEach(w=>counts[w.id] = 0);
+  function deal(){ items.forEach(w=>counts[w.id] = 0); for(let i=0;i<8;i++){ const w = items[rnd(items.length)]; counts[w.id]++; } }
+  deal();
+  let tab = "get", sel = null, n = 0;
+  app.innerHTML = `<div class="bar"><span class="msg grow">🃏 カードこうかん：友だちとカードをやりとりして、オリジナル${isP?"パフェ":"ピザ"}を作ろう</span></div>
+    <div class="make"><div><div id="stg"></div><div class="msg" style="font-size:18px">持っているカード（<span id="tot"></span>まい）</div><div class="hand" id="hand"></div></div>
+      <div>
+        <div class="seg tabs" id="tabs"><button data-t="get" class="on">⬅ もらう</button><button data-t="give">あげる ➡</button></div>
+        <div id="srf"></div>
+        <div class="shelf" id="shelf"></div>
+        <div class="nums" id="nums" style="margin-top:10px">${[1,2,3,4,5].map(i=>`<button data-n="${i}">${i}</button>`).join("")}</div>
+        <div class="bar" style="justify-content:center;margin-top:12px"><button class="big green" id="ok" disabled></button></div>
+        <div class="bar" style="justify-content:center"><button class="big gray" id="redeal">カードを配りなおす</button><button class="big purple" id="done">かんせい！</button></div>
+      </div></div>`;
+  const st = makeStage(o.kind); $("#stg").appendChild(st.el); st.sync(counts,false);
+  bindSerif($("#srf"));
+  function draw(){
+    const get = tab==="get";
+    $$("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===tab));
+    const X = sel ? sel.many : "～", N = n ? cap(NUM_WORDS[n-1]) : "～";
+    $("#srf").innerHTML = get ? serifHTML("友だちから もらうとき", [
+      { who:"友だち", en:"What do you want?", ja:"何がほしいですか。" },
+      { who:"あなた", me:true, en:`I want ${X}, please.`, ja: sel ? `${sel.ja}がほしいです。` : "①ほしいものを選ぼう", dim:!sel },
+      { who:"友だち", en:"How many?", ja:"いくつですか。" },
+      { who:"あなた", me:true, en:`${N}, please.`, ja: n ? `${n}まいください。` : "②数を選ぼう", dim:!n },
+      { who:"友だち", en:"Here you are.", ja:"はい、どうぞ。" },
+      { who:"あなた", me:true, en:"Thank you.", ja:"ありがとう。" }
+    ]) : serifHTML("友だちに あげるとき", [
+      { who:"あなた", me:true, en:"What do you want?", ja:"何がほしいですか。" },
+      { who:"友だち", en:`I want ${X}, please.`, ja: sel ? `${sel.ja}がほしいです。` : "①友だちがほしいものを選ぼう", dim:!sel },
+      { who:"あなた", me:true, en:"How many?", ja:"いくつですか。" },
+      { who:"友だち", en:`${N}, please.`, ja: n ? `${n}まいください。` : "②数を選ぼう", dim:!n },
+      { who:"あなた", me:true, en:"Here you are.", ja:"はい、どうぞ。" },
+      { who:"友だち", en:"Thank you.", ja:"ありがとう。" }
+    ]);
+    const list = get ? items : items.filter(w=>counts[w.id]>0);
+    $("#shelf").innerHTML = list.length ? list.map(w=>`<button data-id="${w.id}" class="${sel&&sel.id===w.id?"pick":""}">${cardHTML(w)}</button>`).join("") : `<p class="note">あげられるカードがありません</p>`;
+    const maxN = get ? 5 : (sel ? Math.min(5, counts[sel.id]) : 0);
+    $$("#nums button").forEach(b=>{ b.disabled = !sel || +b.dataset.n > maxN; b.classList.toggle("on", +b.dataset.n===n); });
+    $("#nums").style.opacity = sel ? 1 : .35;
+    $("#ok").textContent = get ? "もらった！（カードがふえる）" : "あげた！（カードがへる）";
+    $("#ok").disabled = !(sel && n);
+    $("#tot").textContent = total(counts);
+    $("#hand").innerHTML = items.filter(w=>counts[w.id]>0).map(w=>`<span class="hc"><span class="emo">${w.e}</span><b>×${counts[w.id]}</b></span>`).join("") || `<span class="note">カードがありません</span>`;
+  }
+  $("#tabs").onclick = e=>{ const b = e.target.closest("button"); if(!b) return; tab = b.dataset.t; sel = null; n = 0; draw(); };
+  $("#shelf").onclick = e=>{ const b = e.target.closest("button"); if(!b) return; sel = W[b.dataset.id]; n = 0; sfx.flip(); draw(); };
+  $("#nums").onclick = e=>{ const b = e.target.closest("button"); if(!b || b.disabled) return; n = +b.dataset.n; sfx.flip(); draw(); };
+  $("#ok").onclick = ()=>{
+    if(!sel || !n) return;
+    if(tab==="get") counts[sel.id] += n; else counts[sel.id] = Math.max(0, counts[sel.id]-n);
+    st.sync(counts, tab==="get"); sfx.pop(); toast(tab==="get" ? `${sel.ja}を${n}まい もらいました` : `${sel.ja}を${n}まい あげました`);
+    sel = null; n = 0; draw();
+  };
+  $("#redeal").onclick = ()=>{ if(!confirm("カードを配りなおしますか？（今のカードはなくなります）")) return; deal(); st.sync(counts,false); sel = null; n = 0; draw(); };
+  $("#done").onclick = ()=>{ if(!total(counts)){ toast("カードが1まい以上ひつようです"); return; } makePresent(o, counts, st); };
+  draw();
+}
+
+/* ---- かんせい：しょうかいする画面 ---- */
+function makePresent(o, counts, st){
+  const isP = o.kind==="parfait";
+  st.still();
+  const html = st.el.outerHTML;
+  const s1 = `This is my ${isP?"parfait":"pizza"}.`, s2 = countSentence(counts);
+  const firstId = Object.keys(counts).find(k=>counts[k]>0);
+  leave();
+  app.innerHTML = `<div class="present"><div class="msg">⭐ かんせい！ 友だちにしょうかいしよう</div>
+    <div class="make"><div>${html}</div><div>
+      <div id="srf"></div>
+      <div class="bar" style="justify-content:center;margin-top:12px"><button class="big" id="again2">もう1つ作る</button><button class="big blue" id="listen2">👂 友だちのしょうかいを聞く</button><button class="big gray" id="toHome2">ホームへ</button></div>
+    </div></div></div>`;
+  $("#srf").innerHTML = serifHTML("しょうかいする人（あなた）", [
+      { who:"あなた", me:true, en:"Hello.", ja:"こんにちは。" },
+      { who:"あなた", me:true, en:s1, ja:`これはわたしの${isP?"パフェ":"ピザ"}です。` },
+      { who:"あなた", me:true, en:s2, ja:"のせたものと数" },
+      { who:"あなた", me:true, en:"Thank you.", ja:"ありがとう。" }
+    ]) + serifHTML("聞く人が使えることば", [
+      { who:"聞く人", en:`How many ${W[firstId].many}?`, ja:`${W[firstId].ja}はいくつ？` },
+      { who:"聞く人", en:"Nice!", ja:"いいね！" },
+      { who:"聞く人", en:"I like it!", ja:"すてき！" },
+      { who:"聞く人", en:"Looks delicious!", ja:"おいしそう！" }
+    ]);
+  bindSerif($("#srf"));
+  sfx.fan(); sfx.clap(); addPoint(); nextTurn();
+  $("#again2").onclick = ()=>makeMenu(); $("#listen2").onclick = ()=>makeListen(o); $("#toHome2").onclick = home;
+}
+
+/* ---- 友だちのしょうかいを聞く（聞き取りメモ） ---- */
+function makeListen(o){
+  leave();
+  const isP = o.kind==="parfait", items = makeItems(o.kind);
+  const counts = {}; items.forEach(w=>counts[w.id] = 0);
+  let last = items[0];
+  app.innerHTML = `<div class="bar"><span class="msg grow">👂 友だちのしょうかいを聞いて、のっていたものと数をメモしよう</span></div>
+    <div class="make"><div><div id="stg"></div></div>
+      <div><div class="memo" id="memo">${items.map(w=>`<div class="mrow" data-id="${w.id}"><span class="emo">${w.e}</span><span class="en mname">${w.many}</span><button data-d="-1">−</button><b>0</b><button data-d="1">＋</button></div>`).join("")}</div>
+        <div id="srf"></div>
+        <div class="bar" style="justify-content:center;margin-top:12px"><button class="big gray" id="clear">メモを消す</button><button class="big blue" id="check">👀 友だちの画面と見くらべる</button></div>
+      </div></div>`;
+  const st = makeStage(o.kind); $("#stg").appendChild(st.el);
+  bindSerif($("#srf"));
+  function draw(){
+    $$("#memo .mrow").forEach(r=>{ r.querySelector("b").textContent = counts[r.dataset.id]; r.classList.toggle("has", counts[r.dataset.id]>0); });
+    const sent = countSentence(counts);
+    $("#srf").innerHTML = serifHTML("聞きながら たずねよう・つたえよう", [
+      { who:"聞く人", en:`How many ${last.many}?`, ja:`${last.ja}はいくつ？（メモで最後にさわったもの）` },
+      { who:"聞く人", en: sent ? `${sent.slice(0,-1)}?` : "～?", ja: sent ? "聞き取ったものを、たしかめよう" : "メモを入れると、文ができます", dim:!sent },
+      { who:"聞く人", en:"Nice!", ja:"いいね！" },
+      { who:"聞く人", en:"Looks delicious!", ja:"おいしそう！" }
+    ]);
+  }
+  $("#memo").onclick = e=>{ const b = e.target.closest("button"); if(!b) return; const id = b.closest(".mrow").dataset.id;
+    counts[id] = Math.max(0, Math.min(9, counts[id] + +b.dataset.d)); last = W[id]; st.sync(counts, +b.dataset.d>0); sfx.flip(); draw(); };
+  $("#clear").onclick = ()=>{ items.forEach(w=>counts[w.id] = 0); st.sync(counts,false); draw(); };
+  $("#check").onclick = ()=>toast("友だちのタブレットと、となりにならべて見くらべよう");
+  draw();
 }
 
 /* ========== ④ 絵とことばの神経衰弱 ========== */
@@ -605,7 +794,7 @@ function teacherEnd(list){
 /* 先生が出題で使う問題（Unit 7 の18語） */
 let TSENT = false;   // false＝ことばだけ、true＝I want ～, please.
 function TITEMS(){
-  return WORDS.map(w=>({ id:w.id, pick:`<span class="emo" style="font-size:30px">${w.e}</span><small class="en">${w.many}</small>`,
+  return WORDS.filter(w=>w.cat!=="other").map(w=>({ id:w.id, pick:`<span class="emo" style="font-size:30px">${w.e}</span><small class="en">${w.many}</small>`,
     big:`<div class="ans emo">${w.e}</div><div class="cap en">${w.many}</div><div class="note" style="font-size:20px">${w.ja}</div>`,
     speak:()=>tts(TSENT ? `I want ${w.many}, please.` : w.many), speakAnswer:()=>tts(w.many) }));
 }
@@ -631,6 +820,7 @@ function openSettings(){
     <h3>ことば</h3>
     <div class="bar"><b>なかま（はじめの選択）</b>${segHTML("cat",CAT_OPTS,S.cat)}</div>
     <div class="bar"><b>絵の下のつづり</b>${segHTML("spell",[["出す",true],["出さない",false]],S.spell)}</div>
+    <div class="bar"><b>セリフカードの日本語</b>${segHTML("ja",[["出す",true],["出さない",false]],S.ja)}</div>
     <div class="bar"><b>お店のお客さんの文</b>${segHTML("sub",[["はじめから見せる",true],["かくす（聞いて考える）",false]],S.sub)}</div>
     <h3>ゲームの設定</h3>
     <div class="bar"><b>制限時間</b>${segHTML("time",[["なし",0],["30秒",30],["60秒",60],["90秒",90],["120秒",120]],S.time)}</div>
@@ -642,7 +832,7 @@ function openSettings(){
   </div>`;
   document.body.appendChild(ov);
   $$(".seg", ov).forEach(s=>s.onclick = e=>{ const b = e.target.closest("button"); if(!b) return; $$("button",s).forEach(x=>x.classList.remove("on")); b.classList.add("on");
-    const n = s.dataset.name, v = b.dataset.v; S[n] = n==="cat"||n==="order" ? v : (n==="sub"||n==="spell") ? v==="true" : Number(v);
+    const n = s.dataset.name, v = b.dataset.v; S[n] = n==="cat"||n==="order" ? v : (n==="sub"||n==="spell"||n==="ja") ? v==="true" : Number(v);
     if(n==="teams" || n==="order") initTurns(true);
     save("u7-settings", S); renderScores(); });
   $("#reset", ov).onclick = ()=>{ if(confirm("班の得点を0にもどしますか？")){ SC = { pts:[0,0,0,0,0,0,0,0], solo:0, turn:0 }; save("u7-scores",SC); initTurns(true); renderScores(); } };
